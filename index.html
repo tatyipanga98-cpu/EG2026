@@ -377,7 +377,7 @@ p{text-wrap:pretty}
 
   <!-- RECOMMANDATIONS -->
   <section class="v" id="v-reco" hidden>
-   <div class="head"><div><p class="eyebrow">Consolidation</p><h1 style="margin-top:12px">Recommandations</h1><p class="lead" id="rs"></p></div><button class="btn g s noprint" data-csvreco>CSV</button><button class="btn g s noprint" data-resol>Projet de résolutions</button><button class="btn s" data-add="reco" data-need="reco">Nouvelle recommandation</button></div>
+   <div class="head"><div><p class="eyebrow">Consolidation</p><h1 style="margin-top:12px">Recommandations</h1><p class="lead" id="rs"></p></div><button class="btn g s noprint" data-csvreco>CSV</button><button class="btn g s noprint" data-pdfreco>PDF</button><button class="btn g s noprint" data-resol>Projet de résolutions</button><button class="btn s" data-add="reco" data-need="reco">Nouvelle recommandation</button></div>
    <div class="chips" id="fx" style="margin-bottom:18px"></div>
    <div class="cols" id="cols"></div>
   </section>
@@ -521,6 +521,13 @@ function pdfProgramme(){
  pdf("Programme officiel",head("Programme officiel")+b);
 }
 function exportReco(){csv("eg2026-recommandations",[["Axe","Référence","Statut","Proposition","Réserve"],...S.rec.map(r=>[r.axe,r.ref||"",SL[r.statut],r.texte,r.reserve||""])])}
+function pdfReco(){
+ const L=[...S.rec].sort((a,b)=>String(a.axe||"").localeCompare(String(b.axe||""))||String(a.ref||"").localeCompare(String(b.ref||""),"fr",{numeric:true}));
+ if(!L.length){toast("Aucune recommandation à exporter");return}
+ const axes=[...new Set(L.map(r=>r.axe||"Sans axe"))];
+ const body=axes.map(a=>{const rows=L.filter(r=>(r.axe||"Sans axe")===a);return`<h2>Axe ${esc(a)} · ${rows.length} recommandation(s)</h2><table><tr><th style="width:12%">Référence</th><th style="width:16%">Statut</th><th>Proposition</th><th style="width:26%">Réserve</th></tr>${rows.map(r=>`<tr><td>${esc(r.ref||"")}</td><td>${esc(SL[r.statut]||"")}</td><td>${esc(r.texte||"")}</td><td>${esc(r.reserve||"")}</td></tr>`).join("")}</table>`}).join("");
+ pdf("Recommandations",head("Recommandations","États généraux de la communication numérique · Consolidation du secrétariat technique")+body);
+}
 function projetResolutions(){
  const ad=S.rec.filter(r=>r.statut==="adopte"),co=S.rec.filter(r=>r.statut==="consolide");
  const par=L=>"ABCDEF".split("").map(x=>{const I=L.filter(r=>r.axe===x);return I.length?`<h3>Axe ${x} · ${AXL[x]}</h3>`+I.map((r,i)=>`<p><b>Résolution ${x}${i+1}.</b> ${esc(r.texte)}${r.reserve?`<br><i>Réserve : ${esc(r.reserve)}</i>`:""}</p>`).join(""):""}).join("");
@@ -985,6 +992,7 @@ document.body.addEventListener("click",e=>{
   if(navigator.clipboard){navigator.clipboard.writeText(txt).then(done,()=>{prompt("Copiez le message",txt)})}else prompt("Copiez le message",txt);return}
  if(t.closest("[data-pdfprog]"))return pdfProgramme();
  if(t.closest("[data-csvreco]"))return exportReco();
+ if(t.closest("[data-pdfreco]"))return pdfReco();
  if(t.closest("[data-resol]"))return projetResolutions();
  if(t.closest("[data-csvq]"))return csv("eg2026-questions",[["Question","Canal","Thème","Posée par","Statut","Réponse"],...S.ques.map(q=>[q.texte,q.canal,q.theme||"",q.auteur_nom||"",SL[q.statut],q.reponse||""])]);
  if(t.closest("[data-cr]"))return compteRenduSamedi();
