@@ -3,12 +3,13 @@
   "short_name": "EG2026",
   "description": "Espace de travail des États généraux, Kinshasa Ouest",
   "lang": "fr",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B1B30",
-  "theme_color": "#0B1B30",
+  "background_color": "#07164A",
+  "theme_color": "#07164A",
   "icons": [
     {
       "src": "/icon.svg",
