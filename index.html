@@ -487,7 +487,7 @@ const SL={a_confirmer:"À confirmer",confirme:"Confirmé",realise:"Réalisé",a_
 const SC={a_confirmer:"s3",confirme:"s1",realise:"s2",a_faire:"s0",en_cours:"s1",fait:"s2",remise:"s2",livre:"s2",propose:"s0",consolide:"s1",adopte:"s2",a_traiter:"s3",repondu:"s2",sans_reponse:"s0"};
 const CYC={prog:["a_confirmer","confirme","realise"],taches:["a_faire","en_cours","fait"],livrables:["a_faire","en_cours","livre"],restitutions:["a_faire","en_cours","remise"],recommandations:["propose","consolide","adopte"],questions:["a_traiter","repondu","sans_reponse"]};
 const TBL={delegues:"delegues",programme:"programme",taches:"taches",documents:"documents",livrables:"livrables",reco:"recommandations",ques:"questions",compte:"profiles",depense:"budget_depenses",ligne:"budget_lignes"};
-const AXL={A:"Coordination de la CCN",B:"Visibilité des champs",C:"Règles de publication",D:"Circuit de transmission",E:"Cadre commun visuel",F:"Retour statistique"};
+const AXL={A:"Gouvernance",B:"Identité",C:"Production",D:"Plateformes",E:"Sécurité",F:"Organisation"};
 
 const REFERENTIEL=[
 {titre:"I. Rédaction et contenus éditoriaux",code:"I",regles:[
@@ -573,6 +573,7 @@ function renderRef(){
  const focus=S.refFocus;S.refFocus=null;
  const keep=focus?"":($("#ref-q")?.value||"");
  box.innerHTML=`<div class="head"><div><p class="eyebrow">Référentiel</p><h1 style="margin-top:12px">Annexe G · Référentiel des bonnes pratiques</h1><p class="lead">61 règles pour la communication numérique de l’Église néo-apostolique de la RD Congo Ouest</p></div><button class="btn s noprint" id="ref-pdf">Exporter en PDF</button></div>
+ <p class="sm" style="color:var(--mut);font-style:italic;margin:0 0 12px">Ce référentiel rassemble les règles techniques de production (rédaction, affiches, vidéo, photographie). Les règles de gouvernance, de gestion des plateformes et d’organisation figurent dans le Projet de Résolutions (axes A, D et F).</p>
  <input id="ref-q" type="search" placeholder="Rechercher un mot-clé : IA, logo, mineur…" aria-label="Rechercher dans le référentiel" value="${esc(keep)}" style="width:100%;margin:0 0 18px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit">
  <div id="ref-list"></div>
  <p class="sm mut" style="margin-top:18px">Ce référentiel est adopté par l’Assemblée des États généraux. Il complète les résolutions (Annexe D) et sera détaillé dans le manuel de procédures (Résolution F4).</p>`;
