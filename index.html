@@ -277,6 +277,7 @@ p{text-wrap:pretty}
   <p class="sec">Gestion</p>
   <button data-go="tach"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tâches</button>
   <button data-go="docs"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>Documents</button>
+  <button data-go="ref"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5z"/><path d="M8 7h8M8 11h6"/></svg>Référentiel</button>
   <button data-go="livr"><svg class="i" viewBox="0 0 24 24"><path d="M4 8l8-5 8 5v8l-8 5-8-5zM4 8l8 5 8-5M12 13v8"/></svg>Livrables</button>
   <button data-go="bud" data-bud><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>Budget</button>
   <button data-go="rapp"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V10M11 20V4M17 20v-7M3 20h18"/></svg>Rapport</button>
@@ -395,6 +396,7 @@ p{text-wrap:pretty}
    <div id="champs"></div>
   </section>
 
+  <section class="v" id="v-ref" hidden><div id="ref-content"></div></section>
   <!-- PLUS -->
   <section class="v" id="v-plus" hidden>
    <div class="head"><div><p class="eyebrow">Espace</p><h1 style="margin-top:12px">Plus</h1></div></div>
@@ -480,12 +482,100 @@ const STAFF=["administrateur","secretariat","facilitateur","rapporteur"];
 const VIS={pres:["administrateur","secretariat","facilitateur"],acc:["administrateur","secretariat","facilitateur"],prog:STAFF,direct:["administrateur","secretariat","facilitateur"],ate:STAFF,reco:STAFF,ques:STAFF,champs:["administrateur","secretariat"],tach:["administrateur","secretariat"],docs:["administrateur","secretariat","rapporteur"],livr:["administrateur","secretariat","rapporteur"],rapp:["administrateur","secretariat","rapporteur"]};
 const visOk=k=>!VIS[k]||VIS[k].includes(S.role);
 const S={user:null,role:null,nom:"",v:"home",day:"samedi",q:"",fs:0,fx:"Tous",fq:"Toutes",sel:1,open:null,str:[],del:[],pres:{},rec:[],res:{},ques:[],suivi:{},prog:[],ate:[],tach:[],docs:[],livr:[],bl:[],bd:[],par:{},resu:[],profs:[],audit:[]};
-const TITLES={home:"Vue d’ensemble",direct:"Déroulé en direct",acc:"Pointage",bud:"Budget",pres:"Délégués",prog:"Programme",ate:"Ateliers",reco:"Recommandations",ques:"Questions",champs:"Champs",plus:"Plus",tach:"Tâches",docs:"Documents",livr:"Livrables",rapp:"Rapport",comptes:"Comptes",journal:"Journal"};
+const TITLES={home:"Vue d’ensemble",direct:"Déroulé en direct",acc:"Pointage",bud:"Budget",pres:"Délégués",prog:"Programme",ate:"Ateliers",reco:"Recommandations",ques:"Questions",champs:"Champs",plus:"Plus",ref:"Référentiel",tach:"Tâches",docs:"Documents",livr:"Livrables",rapp:"Rapport",comptes:"Comptes",journal:"Journal"};
 const SL={a_confirmer:"À confirmer",confirme:"Confirmé",realise:"Réalisé",a_faire:"À faire",en_cours:"En cours",fait:"Fait",remise:"Remise",livre:"Livré",propose:"Proposée",consolide:"Consolidée",adopte:"Adoptée",a_traiter:"À traiter",repondu:"Répondu",sans_reponse:"Sans réponse"};
 const SC={a_confirmer:"s3",confirme:"s1",realise:"s2",a_faire:"s0",en_cours:"s1",fait:"s2",remise:"s2",livre:"s2",propose:"s0",consolide:"s1",adopte:"s2",a_traiter:"s3",repondu:"s2",sans_reponse:"s0"};
 const CYC={prog:["a_confirmer","confirme","realise"],taches:["a_faire","en_cours","fait"],livrables:["a_faire","en_cours","livre"],restitutions:["a_faire","en_cours","remise"],recommandations:["propose","consolide","adopte"],questions:["a_traiter","repondu","sans_reponse"]};
 const TBL={delegues:"delegues",programme:"programme",taches:"taches",documents:"documents",livrables:"livrables",reco:"recommandations",ques:"questions",compte:"profiles",depense:"budget_depenses",ligne:"budget_lignes"};
 const AXL={A:"Coordination de la CCN",B:"Visibilité des champs",C:"Règles de publication",D:"Circuit de transmission",E:"Cadre commun visuel",F:"Retour statistique"};
+
+const REFERENTIEL=[
+{titre:"I. Rédaction et contenus éditoriaux",code:"I",regles:[
+"Définir une ligne éditoriale commune pour les contenus institutionnels et pastoraux.",
+"Privilégier des textes clairs, exacts, accessibles et adaptés au public visé.",
+"Vérifier noms, fonctions, dates, lieux, citations et faits avant publication.",
+"Structurer les articles avec un titre, un contexte, les faits essentiels et une conclusion utile.",
+"Éviter les formulations sensationnalistes, ambiguës ou excessivement promotionnelles.",
+"Respecter les appellations et terminologies propres à l’Église néo-apostolique.",
+"Ne pas inventer de citations, témoignages, faits, statistiques ou éléments doctrinaux.",
+"Faire relire les contenus sensibles ou doctrinaux par une personne compétente.",
+"Adapter longueur, ton et format au canal sans dénaturer l’information.",
+"Valoriser les activités et initiatives locales sans exposer inutilement les personnes.",
+"Utiliser l’IA pour planifier, corriger, reformuler ou synthétiser, non pour fabriquer des faits.",
+"Contrôler et réviser systématiquement toute production assistée par l’IA.",
+"Préserver la confidentialité des données personnelles et informations internes.",
+"Mettre en place une grille de relecture éditoriale avant publication."]},
+{titre:"II. Affiches, identité visuelle et IA",code:"II",regles:[
+"Utiliser les modèles, couleurs, typographies et éléments graphiques institutionnels validés.",
+"Respecter l’intégrité de l’emblème et du logo : ne pas les déformer, recolorer ou recomposer.",
+"Uniformiser les affiches officielles pour renforcer la cohérence visuelle.",
+"Présenter clairement activité, date, heure, lieu et informations utiles.",
+"Vérifier orthographe, lisibilité, hiérarchie et cohérence des informations.",
+"Éviter la surcharge graphique et les compositions peu lisibles sur téléphone.",
+"Prévoir des formats adaptés aux canaux, notamment portrait et paysage.",
+"Interdiction formelle de mettre la photographie de l’officiant sur l’affiche annonçant un service divin (sauf autorisation institutionnelle expresse du manuel de procédures).",
+"Ne pas utiliser d’image générée laissant croire à une personne, un événement ou une situation réelle inexistante.",
+"Vérifier les droits d’utilisation des images, illustrations, polices et éléments graphiques.",
+"Ne pas créer de représentations artificielles trompeuses de personnes réelles (notamment de l’Apôtre patriarche).",
+"Utiliser l’IA comme outil de conception, non comme substitut à la validation institutionnelle.",
+"Faire vérifier les affiches par un responsable avant diffusion.",
+"Prévoir une checklist de validation des affiches.",
+"Partager les outils recommandés et paramètres d’export utiles.",
+"Conserver les fichiers de travail et versions validées.",
+"Respecter la confidentialité lors de l’utilisation d’outils d’IA."]},
+{titre:"III. Vidéo, directs et interviews",code:"III",regles:[
+"Préparer directs et productions vidéo avec répartition claire des rôles.",
+"Vérifier matériel, son, éclairage, connexion et cadrages avant diffusion.",
+"Éviter les plans intrusifs, mouvements brusques et perturbations pendant les services divins.",
+"Respecter le déroulement liturgique et les consignes des responsables.",
+"Ne diffuser un acte sacramentel ou moment sensible que sur mandat et dans des conditions appropriées.",
+"Prévoir des formats et durées adaptés aux plateformes.",
+"Éviter les vidéos longues sans sélection ni contextualisation éditoriale.",
+"Utiliser des titres, descriptions et légendes exacts.",
+"Obtenir les autorisations nécessaires pour interviews et témoignages.",
+"Éviter de recueillir ou diffuser des confidences pastorales ou informations sensibles.",
+"Vérifier contenus et droits avant mise en ligne.",
+"Archiver productions originales et versions finalisées.",
+"Prévoir une procédure de correction ou de retrait en cas d’erreur.",
+"Ajouter sous-titres ou éléments d’accessibilité lorsque possible."]},
+{titre:"IV. Photographie et prises d’images",code:"IV",regles:[
+"Préparer la couverture photographique avec responsables, officiants et personnes impliquées.",
+"Limiter le nombre de photographes et attribuer leurs zones de travail.",
+"Adopter une tenue appropriée, des déplacements discrets et une attitude respectueuse.",
+"Éviter flashs, bruits, mouvements ou comportements perturbateurs.",
+"Ne pas pénétrer dans l’espace immédiatement réservé à l’autel durant le service divin.",
+"Ne pas photographier individuellement les fidèles pendant la prière.",
+"Photographier une congrégation en prière uniquement sans mettre un individu en évidence.",
+"Encadrer strictement les photos pendant les actes sacramentels : exceptionnellement et sur mandat approprié.",
+"Respecter distances et concertation lors des actes de bénédiction.",
+"Respecter droit à l’image, vie privée, dignité et sensibilité des personnes.",
+"Ne sélectionner ni publier une image qui expose, ridiculise ou dévalorise une personne.",
+"Prévoir des prises de vue variées, idéalement plusieurs angles d’un même sujet.",
+"Privilégier le paysage tout en préparant le portrait lorsque nécessaire.",
+"Conserver les originaux en haute résolution et éviter le redimensionnement excessif.",
+"Construire une banque d’images couvrant lieux, congrégation, sermon, actes sacrés et musique.",
+"Respecter les consignes relatives aux enfants, personnes vulnérables et consentement."]}
+];
+function refHTML(q){
+ const k=(q||"").trim().toLowerCase();
+ const html=REFERENTIEL.map(c=>{
+  const rs=c.regles.map((r,i)=>({r,n:i+1})).filter(x=>!k||x.r.toLowerCase().includes(k));
+  if(!rs.length)return "";
+  return `<div class="card" id="ref-${c.code}" style="display:grid;gap:10px;margin-bottom:16px"><h3 style="margin:0;color:var(--tx)">${esc(c.titre)}</h3><ol style="margin:0;padding-left:22px;display:grid;gap:8px;color:var(--tx)">${rs.map(x=>`<li value="${x.n}" style="line-height:1.5">${esc(x.r)}</li>`).join("")}</ol></div>`;
+ }).join("");
+ return html||`<p class="mut sm">Aucune règle ne correspond à « ${esc(q)} ».</p>`;
+}
+function renderRef(){
+ const box=$("#ref-content"); if(!box)return;
+ const keep=$("#ref-q")?.value||"";
+ box.innerHTML=`<div class="head"><div><p class="eyebrow">Référentiel</p><h1 style="margin-top:12px">Annexe G · Référentiel des bonnes pratiques</h1><p class="lead">61 règles pour la communication numérique de l’Église néo-apostolique de la RD Congo Ouest</p></div><button class="btn s noprint" id="ref-pdf">Exporter en PDF</button></div>
+ <input id="ref-q" type="search" placeholder="Rechercher un mot-clé : IA, logo, mineur…" aria-label="Rechercher dans le référentiel" value="${esc(keep)}" style="width:100%;margin:0 0 18px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit">
+ <div id="ref-list"></div>
+ <p class="sm mut" style="margin-top:18px">Ce référentiel est adopté par l’Assemblée des États généraux. Il complète les résolutions (Annexe D) et sera détaillé dans le manuel de procédures (Résolution F4).</p>`;
+ $("#ref-list").innerHTML=refHTML(keep);
+ $("#ref-q").oninput=e=>{$("#ref-list").innerHTML=refHTML(e.target.value)};
+ $("#ref-pdf").onclick=()=>pdf("Annexe G – Référentiel",head("Annexe G – Référentiel des bonnes pratiques","61 règles pour la communication numérique de l’Église néo-apostolique de la RD Congo Ouest")+refHTML(""));
+}
 const AB={1:"KC1",2:"KC2",3:"KM",4:"KA",5:"KN",6:"KS",7:"KSE",8:"KSO",9:"KO",10:"KE",11:"CAI",12:"CTM",13:"CTJ",14:"CTED",15:"CTE",16:"AV"};
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
@@ -610,7 +700,7 @@ async function boot(u){
  $("#hi").textContent="Bonjour, "+(p.appel||prenomDe(p.nom));
  $("#rl").textContent=`${ROLES[p.role]||p.role} · ${S.del.length||0} délégués enregistrés`;
  $("#me").textContent=p.nom+" · "+(ROLES[p.role]||p.role);
- $("#tiles").innerHTML=["direct","acc","reco","ques","champs","tach","docs","livr","rapp"].filter(visOk).concat(can("bud")?["bud"]:[],can("adm")?["comptes"]:[],can("jr")?["journal"]:[]).map(k=>`<button class="card" data-go="${k}" style="text-align:left;cursor:pointer;display:grid;gap:10px"><span class="eyebrow">${TITLES[k]}</span><span class="sm mut">${({bud:"Prévu, dépenses et reste",direct:"Séquence en cours, chrono et signal",acc:"Scanner les badges, rechercher un délégué",reco:"Propositions, consolidation et adoption",ques:"Questions de la salle",champs:"Fiches et connexion des champs",tach:"Calendrier et points ouverts",docs:"Liens de partage",livr:"Productions attendues",rapp:"Synthèse imprimable",comptes:"Rôles et accès",journal:"Traçabilité"})[k]}</span></button>`).join("");
+ $("#tiles").innerHTML=["direct","acc","reco","ques","champs","tach","docs","livr","rapp","ref"].filter(visOk).concat(can("bud")?["bud"]:[],can("adm")?["comptes"]:[],can("jr")?["journal"]:[]).map(k=>`<button class="card" data-go="${k}" style="text-align:left;cursor:pointer;display:grid;gap:10px"><span class="eyebrow">${TITLES[k]}</span><span class="sm mut">${({bud:"Prévu, dépenses et reste",direct:"Séquence en cours, chrono et signal",acc:"Scanner les badges, rechercher un délégué",reco:"Propositions, consolidation et adoption",ques:"Questions de la salle",champs:"Fiches et connexion des champs",tach:"Calendrier et points ouverts",docs:"Liens de partage",livr:"Productions attendues",rapp:"Synthèse imprimable",comptes:"Rôles et accès",journal:"Traçabilité",ref:"Annexe G · 61 règles de bonnes pratiques"})[k]}</span></button>`).join("");
  $$("#tiles [data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  $$("[data-go]").forEach(b=>{if(VIS[b.dataset.go])b.hidden=!visOk(b.dataset.go)});
  $("#todo").closest(".card").hidden=!["administrateur","secretariat"].includes(p.role);
@@ -651,7 +741,7 @@ async function load(){
 }
 let T;function live(){if(live.on)return;live.on=1;
  db.channel("eg").on("postgres_changes",{event:"*",schema:"public"},()=>{clearTimeout(T);T=setTimeout(async()=>{await load();draw()},350)}).subscribe()}
-function draw(){const v=S.v;({home:renderHome,direct:renderDirect,acc:renderAcc,bud:renderBudget,pres:renderPres,prog:renderProg,ate:renderAte,reco:renderReco,ques:renderQues,champs:renderChamps,tach:renderTach,docs:renderDocs,livr:renderLivr,rapp:renderRapport,comptes:renderComptes,journal:renderJournal}[v]||(()=>{}))?.();}
+function draw(){const v=S.v;({home:renderHome,direct:renderDirect,acc:renderAcc,bud:renderBudget,pres:renderPres,prog:renderProg,ate:renderAte,reco:renderReco,ques:renderQues,champs:renderChamps,tach:renderTach,docs:renderDocs,livr:renderLivr,rapp:renderRapport,comptes:renderComptes,journal:renderJournal,ref:renderRef}[v]||(()=>{}))?.();}
 
 /* ========== vue d’ensemble ========== */
 const pos=i=>{const o=i<=11,j=o?i-1:i-12,n=o?11:5,r=o?136:66,a=j/n*Math.PI*2-Math.PI/2+(o?0:Math.PI/5);return[170+r*Math.cos(a),170+r*Math.sin(a)]};
