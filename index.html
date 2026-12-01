@@ -556,10 +556,13 @@ const REFERENTIEL=[
 "Construire une banque d’images couvrant lieux, congrégation, sermon, actes sacrés et musique.",
 "Respecter les consignes relatives aux enfants, personnes vulnérables et consentement."]}
 ];
+const REF_AXE={B:["II"],C:["I","III","IV"],E:["IV"]};
+function refNorm(t){return (t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function refMatch(t,kw){const e=refNorm(kw).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp("(^|[^a-z0-9])"+e+"(?=[^a-z0-9]|$)").test(refNorm(t))}
 function refHTML(q){
  const k=(q||"").trim().toLowerCase();
  const html=REFERENTIEL.map(c=>{
-  const rs=c.regles.map((r,i)=>({r,n:i+1})).filter(x=>!k||x.r.toLowerCase().includes(k));
+  const rs=c.regles.map((r,i)=>({r,n:i+1})).filter(x=>!k||refMatch(x.r,k));
   if(!rs.length)return "";
   return `<div class="card" id="ref-${c.code}" style="display:grid;gap:10px;margin-bottom:16px"><h3 style="margin:0;color:var(--tx)">${esc(c.titre)}</h3><ol style="margin:0;padding-left:22px;display:grid;gap:8px;color:var(--tx)">${rs.map(x=>`<li value="${x.n}" style="line-height:1.5">${esc(x.r)}</li>`).join("")}</ol></div>`;
  }).join("");
@@ -567,13 +570,15 @@ function refHTML(q){
 }
 function renderRef(){
  const box=$("#ref-content"); if(!box)return;
- const keep=$("#ref-q")?.value||"";
+ const focus=S.refFocus;S.refFocus=null;
+ const keep=focus?"":($("#ref-q")?.value||"");
  box.innerHTML=`<div class="head"><div><p class="eyebrow">Référentiel</p><h1 style="margin-top:12px">Annexe G · Référentiel des bonnes pratiques</h1><p class="lead">61 règles pour la communication numérique de l’Église néo-apostolique de la RD Congo Ouest</p></div><button class="btn s noprint" id="ref-pdf">Exporter en PDF</button></div>
  <input id="ref-q" type="search" placeholder="Rechercher un mot-clé : IA, logo, mineur…" aria-label="Rechercher dans le référentiel" value="${esc(keep)}" style="width:100%;margin:0 0 18px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit">
  <div id="ref-list"></div>
  <p class="sm mut" style="margin-top:18px">Ce référentiel est adopté par l’Assemblée des États généraux. Il complète les résolutions (Annexe D) et sera détaillé dans le manuel de procédures (Résolution F4).</p>`;
  $("#ref-list").innerHTML=refHTML(keep);
  $("#ref-q").oninput=e=>{$("#ref-list").innerHTML=refHTML(e.target.value)};
+ if(focus){const el=document.getElementById("ref-"+focus);if(el)el.scrollIntoView({block:"start"})}
  $("#ref-pdf").onclick=()=>pdf("Annexe G – Référentiel",head("Annexe G – Référentiel des bonnes pratiques","61 règles pour la communication numérique de l’Église néo-apostolique de la RD Congo Ouest")+refHTML(""));
 }
 const AB={1:"KC1",2:"KC2",3:"KM",4:"KA",5:"KN",6:"KS",7:"KSE",8:"KSO",9:"KO",10:"KE",11:"CAI",12:"CTM",13:"CTJ",14:"CTED",15:"CTE",16:"AV"};
@@ -920,13 +925,14 @@ function renderReco(){
  const L=S.rec.filter(r=>S.fx==="Tous"||r.axe===S.fx);
  const cs=can("reco_st");
  $("#cols").innerHTML=[["propose","Proposées"],["consolide","Avec réserve"],["adopte","Retenues"]].map(([k,ti])=>{const it=L.filter(r=>r.statut===k);
-  return`<div class="card col"><h3>${ti}<span class="cnt">${it.length}</span></h3>${it.length?it.map(r=>`<div class="reco"><p>${esc(r.texte)}</p>${r.reserve?`<p class="sm" style="color:var(--tx);margin-top:-4px">Réserve : ${esc(r.reserve)}</p>`:""}<div class="ft"><span class="axe">Axe ${esc(r.axe)} · ${esc(AXL[r.axe]||"")}${r.ref?` · <span class="mut">${esc(r.ref)}</span>`:""}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${cs&&r.statut!=="adopte"?`<button class="btn s" data-adopt="${r.id}:adopte">Retenir</button>`:""}${cs&&r.statut==="propose"?`<button class="btn g s" data-adopt="${r.id}:consolide">Avec réserve</button>`:""}${cs&&r.statut!=="propose"?`<button class="btn g s" data-adopt="${r.id}:propose">Reprendre</button>`:""}</div></div></div>`).join(""):`<p class="sm mut">Aucune proposition à ce stade.</p>`}</div>`}).join("");
+  return`<div class="card col"><h3>${ti}<span class="cnt">${it.length}</span></h3>${it.length?it.map(r=>`<div class="reco"><p>${esc(r.texte)}</p>${r.reserve?`<p class="sm" style="color:var(--tx);margin-top:-4px">Réserve : ${esc(r.reserve)}</p>`:""}<div class="ft"><span class="axe">Axe ${esc(r.axe)} · ${esc(AXL[r.axe]||"")}${r.ref?` · <span class="mut">${esc(r.ref)}</span>`:""}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${REF_AXE[r.axe]?`<button class="btn g s" data-ref-axe="${r.axe}">Voir le référentiel</button>`:""}${cs&&r.statut!=="adopte"?`<button class="btn s" data-adopt="${r.id}:adopte">Retenir</button>`:""}${cs&&r.statut==="propose"?`<button class="btn g s" data-adopt="${r.id}:consolide">Avec réserve</button>`:""}${cs&&r.statut!=="propose"?`<button class="btn g s" data-adopt="${r.id}:propose">Reprendre</button>`:""}</div></div></div>`).join(""):`<p class="sm mut">Aucune proposition à ce stade.</p>`}</div>`}).join("");
 }
 $("#cols").addEventListener("click",async e=>{const b=e.target.closest("[data-adopt]");if(!b)return;const[id,st]=b.dataset.adopt.split(":");const r=S.rec.find(x=>x.id===id);if(!r)return;
  let reserve=null;if(st==="consolide"){const v=prompt("Réserve à noter sur cette proposition (facultatif)",r.reserve||"");if(v===null)return;reserve=v.trim()||null}
  const {error}=await db.from("recommandations").update({statut:st,reserve:st==="adopte"||st==="propose"?null:reserve}).eq("id",id);
  if(error){toast("Modification refusée");return}await load();draw();toast(st==="adopte"?"Proposition retenue":st==="consolide"?"Retenue avec réserve":"Remise en discussion")});
 $("#fx").addEventListener("click",e=>{const b=e.target.closest("[data-fx]");if(b){S.fx=b.dataset.fx;renderReco()}});
+$("#cols").addEventListener("click",e=>{const b=e.target.closest("[data-ref-axe]");if(!b)return;S.refFocus=REF_AXE[b.dataset.refAxe][0];go("ref")});
 
 /* ========== questions ========== */
 function renderQues(){if(typing("#ql"))return;
